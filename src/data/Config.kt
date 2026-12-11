@@ -154,6 +154,13 @@ object Config {
         description = "Secret (at least 32 characters) that signs the login cookie of the web UI. Empty: a random one per start, everyone is signed out on restart."
     )
 
+    val DEV_LOGIN: Boolean by boolean(
+        key = "dev.login",
+        default = false,
+        description = "Local testing only: /dev/login?as=<member id> signs in as anyone. Only works while public.url is empty " +
+                "or a localhost url, and only for requests from this computer. Never turn this on on a server."
+    )
+
     fun init() {
         if (initialized) return
 

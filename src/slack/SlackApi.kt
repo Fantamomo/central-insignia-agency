@@ -11,13 +11,31 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
+/**
+ * A local test server (dev.login) must never change the real workspace: it only reads. Profile writes and messages
+ * are skipped as if they worked, so the web UI can be tried out; anything else that writes is refused.
+ */
+private val READ_ONLY = setOf("users.profile.get", "users.info", "users.list", "auth.test", "openid.connect.token", "apps.connections.open")
+private val SKIPPED_IN_DEV = setOf("users.profile.set", "chat.postMessage", "chat.postEphemeral")
+private val devLog = org.slf4j.LoggerFactory.getLogger("com.fantamomo.slack.cia.slack.DevMode")
+
+private fun refuseInDev(method: String): JsonObject? {
+    if (!Config.DEV_LOGIN || method in READ_ONLY) return null
+    if (method in SKIPPED_IN_DEV) {
+        devLog.info("dev.login: not sending {} to Slack", method)
+        return JsonObject(mapOf("ok" to kotlinx.serialization.json.JsonPrimitive(true)))
+    }
+    error("dev.login: $method is not sent to Slack on a test server")
+}
+
 suspend fun slackApi(method: String, token: String?, vararg params: Pair<String, String>): JsonObject =
-    SharedData.client.submitForm(
+    refuseInDev(method) ?: SharedData.client.submitForm(
         url = "https://slack.com/api/$method",
         formParameters = parameters { params.forEach { (key, value) -> append(key, value) } },
     ) { if (token != null) bearerAuth(token) }.slackJson(method)
 
 suspend fun setPhoto(token: String, imageUrl: String) {
+    refuseInDev("users.setPhoto")
     val image = SharedData.client.get(imageUrl)
     val type = image.contentType()
     check(image.status.isSuccess() && type?.contentType == "image") { "$imageUrl is not an image" }
