@@ -290,7 +290,7 @@ fun FlowOrPhrasingContent.slackText(text: String) {
 
 /** The insignia's picture; app.js swaps a broken one for its first letter. */
 fun FlowOrPhrasingContent.insigniaImage(insignia: Insignia, size: String = "") {
-    img(src = insignia.imageUrl, alt = insignia.name, classes = "icon $size") {
+    img(src = ImageProxy.url(insignia), alt = insignia.name, classes = "icon $size") {
         attributes["loading"] = "lazy"
         attributes["referrerpolicy"] = "no-referrer"
     }

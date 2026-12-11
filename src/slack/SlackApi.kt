@@ -2,6 +2,7 @@ package com.fantamomo.slack.cia.slack
 
 import com.fantamomo.slack.cia.data.Config
 import com.fantamomo.slack.cia.data.SharedData
+import com.fantamomo.slack.cia.web.ImageProxy
 import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
 import io.ktor.client.statement.*
@@ -36,13 +37,17 @@ suspend fun slackApi(method: String, token: String?, vararg params: Pair<String,
 
 suspend fun setPhoto(token: String, imageUrl: String) {
     refuseInDev("users.setPhoto")
-    val image = SharedData.client.get(imageUrl)
-    val type = image.contentType()
-    check(image.status.isSuccess() && type?.contentType == "image") { "$imageUrl is not an image" }
+    // the same checks as for the website: public https hosts only, and only real pictures
+    val image = try {
+        ImageProxy.fetch(imageUrl)
+    } catch (e: ImageProxy.ImageException) {
+        error("$imageUrl is not a usable image: ${e.message}")
+    }
+    val type = image.type
     SharedData.client.submitFormWithBinaryData(
         url = "https://slack.com/api/users.setPhoto",
         formData = formData {
-            append("image", image.bodyAsBytes(), Headers.build {
+            append("image", image.bytes, Headers.build {
                 append(HttpHeaders.ContentType, type.toString())
                 append(HttpHeaders.ContentDisposition, "filename=\"image.${type.contentSubtype}\"")
             })

@@ -1,6 +1,7 @@
 package com.fantamomo.slack.cia.server
 
 import com.fantamomo.slack.cia.web.Assets.assetRoutes
+import com.fantamomo.slack.cia.web.ImageProxy.imageRoutes
 import com.fantamomo.slack.cia.web.SecurityHeaders
 import com.fantamomo.slack.cia.web.adminRoutes
 import com.fantamomo.slack.cia.web.authRoutes
@@ -19,6 +20,7 @@ fun Application.module() {
     configureRouting()
     routing {
         assetRoutes()
+        imageRoutes()
         authRoutes()
         devRoutes()
         profileRoutes()

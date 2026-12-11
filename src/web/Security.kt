@@ -35,7 +35,9 @@ val SecurityHeaders = createApplicationPlugin("SecurityHeaders") {
         headers.append("Cross-Origin-Resource-Policy", "same-origin")
         if (https) headers.append("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         // pages show personal data: never keep them in shared caches or the back/forward cache of a shared computer
-        if (!call.request.path().startsWith("/static/")) headers.append(HttpHeaders.CacheControl, "no-store")
+        // (static files and insignia pictures set their own)
+        val path = call.request.path()
+        if (!path.startsWith("/static/") && !path.startsWith("/img/")) headers.append(HttpHeaders.CacheControl, "no-store")
     }
 }
 
