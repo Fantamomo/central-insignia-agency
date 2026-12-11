@@ -16,7 +16,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * are skipped as if they worked, so the web UI can be tried out; anything else that writes is refused.
  */
 private val READ_ONLY = setOf("users.profile.get", "users.info", "users.list", "auth.test", "openid.connect.token", "apps.connections.open")
-private val SKIPPED_IN_DEV = setOf("users.profile.set", "chat.postMessage", "chat.postEphemeral")
+private val SKIPPED_IN_DEV = setOf("users.profile.set", "chat.postMessage", "chat.postEphemeral", "views.publish", "views.open")
 private val devLog = org.slf4j.LoggerFactory.getLogger("com.fantamomo.slack.cia.slack.DevMode")
 
 private fun refuseInDev(method: String): JsonObject? {

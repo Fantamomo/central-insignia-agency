@@ -29,6 +29,7 @@ object App {
     suspend fun start() {
         Config.init()
         InsigniaCommand.register(router)
+        AppHome.register(router)
         val job = scope.launch {
             run()
         }
