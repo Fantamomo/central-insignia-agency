@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS dummy_accounts (id VARCHAR(20) PRIMARY KEY, "name" VARCHAR(80) NOT NULL, description TEXT NOT NULL, image_url TEXT NOT NULL);

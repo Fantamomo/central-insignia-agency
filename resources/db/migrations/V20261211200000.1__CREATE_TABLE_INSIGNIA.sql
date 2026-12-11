@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS insignia (id VARCHAR(64) PRIMARY KEY, "name" VARCHAR(80) NOT NULL, description TEXT NOT NULL, image_url TEXT NOT NULL, slack_user_id VARCHAR(20) NULL, rules TEXT NOT NULL, archived BOOLEAN DEFAULT FALSE NOT NULL, created_at TIMESTAMP NOT NULL, CONSTRAINT insignia_slack_user_id_unique UNIQUE (slack_user_id));

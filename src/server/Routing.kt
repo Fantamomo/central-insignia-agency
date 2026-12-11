@@ -2,6 +2,7 @@ package com.fantamomo.slack.cia.server
 
 import com.fantamomo.slack.cia.App
 import com.fantamomo.slack.cia.data.Config
+import com.fantamomo.slack.cia.slack.OAuth
 import com.fantamomo.slack.cia.slack.SlackKind
 import com.fantamomo.slack.cia.slack.string
 import io.ktor.http.ContentType
@@ -11,14 +12,20 @@ import io.ktor.server.application.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import org.slf4j.LoggerFactory
 import java.security.MessageDigest
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlin.math.abs
+
+private val logger = LoggerFactory.getLogger("Routing")
 
 /**
  * HTTP transport: point the Slack app's Request URLs at these endpoints.
@@ -58,29 +65,59 @@ fun Application.configureRouting() {
     }
 }
 
+/** OAuth redirect URL: GET /slack/oauth/callback. Also needed in Socket Mode. */
+fun Application.configureOAuth() {
+    routing {
+        get("/slack/oauth/callback") {
+            try {
+                call.respondText(OAuth.callback(call.parameters["code"], call.parameters["state"]))
+            } catch (e: IllegalStateException) {
+                if (e is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+                call.application.log.error("OAuth failed", e)
+                call.respondText("Failed: ${e.message}", status = HttpStatusCode.BadRequest)
+            }
+        }
+    }
+}
+
 private suspend fun ApplicationCall.respondAck(response: JsonObject?) {
     if (response == null) respond(HttpStatusCode.OK)
     else respondText(response.toString(), ContentType.Application.Json)
 }
 
-/** Reads the raw body and checks Slack's request signature. Responds 401 and returns null if it is invalid. */
+// reads the raw body and checks Slack's request signature. responds 401 and returns null if it is invalid
 private suspend fun ApplicationCall.receiveVerified(signingSecret: String): String? {
-    val body = receiveText()
-    val timestamp = request.header("X-Slack-Request-Timestamp")?.toLongOrNull()
-    val signature = request.header("X-Slack-Signature")
+    val body = receive<ByteArray>()
+    val timestamp = request.header("X-Slack-Request-Timestamp")?.trim()?.toLongOrNull()
+    val signature = request.header("X-Slack-Signature")?.trim()
 
-    val valid = timestamp != null && signature != null &&
-            abs(System.currentTimeMillis() / 1000 - timestamp) <= 60 * 5 &&
-            MessageDigest.isEqual(sign(signingSecret, "v0:$timestamp:$body").toByteArray(), signature.toByteArray())
+    val fresh = timestamp != null && abs(System.currentTimeMillis() / 1000 - timestamp) <= 60 * 5
+    val valid = fresh && signature != null &&
+            MessageDigest.isEqual(
+                sign(signingSecret, "v0:$timestamp:".toByteArray(Charsets.UTF_8) + body).toByteArray(Charsets.US_ASCII),
+                signature.lowercase().toByteArray(Charsets.US_ASCII),
+            )
 
     if (!valid) {
+        logger.warn(
+            "Rejected Slack request to {}: {}",
+            request.path(),
+            when {
+                timestamp == null -> "missing X-Slack-Request-Timestamp"
+                signature == null -> "missing X-Slack-Signature"
+                !fresh -> "timestamp $timestamp is more than 5 minutes off"
+                else -> "signature does not match (wrong signing secret?)"
+            },
+        )
         respond(HttpStatusCode.Unauthorized)
         return null
     }
-    return body
+    return body.toString(Charsets.UTF_8)
 }
 
-private fun sign(secret: String, data: String): String {
-    val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(secret.toByteArray(), "HmacSHA256")) }
-    return "v0=" + mac.doFinal(data.toByteArray()).joinToString("") { "%02x".format(it) }
+private fun sign(secret: String, data: ByteArray): String {
+    val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(secret.trim().toByteArray(Charsets.UTF_8), "HmacSHA256")) }
+    return "v0=" + mac.doFinal(data).joinToString("") { "%02x".format(it) }
 }

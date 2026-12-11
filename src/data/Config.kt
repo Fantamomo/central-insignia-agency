@@ -55,12 +55,14 @@ object Config {
 
     val SLACK_BOT_TOKEN: String by string(
         key = "slack.bot.token",
-        description = "The Slack bot token."
+        default = "",
+        description = "The Slack bot token (chat:write). Used to DM people when they receive an insignia. Optional."
     )
 
     val SLACK_USER_TOKEN: String by string(
         key = "slack.user.token",
-        description = "The Slack user token."
+        default = "",
+        description = "The Slack user token of an admin, used to give insignia. Without the admin scope, new insignia accounts have to sign in through OAuth."
     )
 
     val SLACK_APP_TOKEN: String by string(
@@ -77,7 +79,8 @@ object Config {
 
     val SLACK_CHANNEL_LOG: String by string(
         key = "slack.channel.log",
-        description = "The Slack channel for review logs."
+        default = "",
+        description = "Channel id where every issue, bestow, pass and revoke is logged (needs slack.bot.token). Optional."
     )
 
     val SOCKET_MODE: Boolean by boolean(
@@ -97,16 +100,58 @@ object Config {
             .toSet()
     }
 
-//    val SLACK_SLASH_COMMAND: String by string(
-//        key = "slack.slash.command",
-//        default = "/app-approver",
-//        description = "The Slack slash command used for interactions and messages."
-//    )
+    val SLACK_SLASH_COMMAND: String by string(
+        key = "slack.slash.command",
+        default = "/insignia",
+        description = "The Slack slash command used for interactions and messages."
+    )
 
     val USER_PROFILE_FIELD_ID: String by string(
         key = "user.profile.field.id",
         default = "",
         description = "The id of the user profile field"
+    )
+
+    val SLACK_TEAM_ID: String by string(
+        key = "slack.team.id",
+        default = "",
+        description = "The id of the workspace new dummy accounts are added to."
+    )
+
+    val SLACK_CLIENT_ID: String by string(
+        key = "slack.client.id",
+        default = "",
+        description = "The client id of the Slack app. Used for OAuth."
+    )
+
+    val SLACK_CLIENT_SECRET: String by string(
+        key = "slack.client.secret",
+        default = "",
+        description = "The client secret of the Slack app. Used for OAuth."
+    )
+
+    val PUBLIC_URL: String by string(
+        key = "public.url",
+        default = "",
+        description = "The public https url of this server. Used for OAuth."
+    )
+
+    val DUMMY_EMAIL: String by string(
+        key = "dummy.email",
+        default = "",
+        description = "Email for dummy accounts: me@example.com becomes me+cia-<username>@example.com."
+    )
+
+    val PROFILE_LIMIT: Int by int(
+        key = "insignia.profile.limit",
+        default = 25,
+        description = "How many insignia are put into the People profile field. People can hide insignia in the web UI to make room for others (25 is a slack limit)."
+    )
+
+    val SESSION_SECRET: String by string(
+        key = "session.secret",
+        default = "",
+        description = "Secret (at least 32 characters) that signs the login cookie of the web UI. Empty: a random one per start, everyone is signed out on restart."
     )
 
     fun init() {

@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS awards_owner ON awards ("owner");

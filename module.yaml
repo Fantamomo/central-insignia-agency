@@ -5,7 +5,7 @@ mavenPlugins:
     enabled: true
     configuration:
       testContainersImageName: postgres:latest
-      tablesPackage: com.fantamomo.slack.radar.db
+      tablesPackage: com.fantamomo.slack.cia.db
       fileDirectory: resources/db/migrations
 
 settings:
@@ -23,6 +23,8 @@ dependencies:
   - $ktor.server.core
   - $ktor.server.netty
   - $ktor.server.config.yaml
+  - $ktor.server.sessions
+  - $ktor.server.htmlBuilder
   - $ktor.client.cio
   - $kotlin.serialization.json
 

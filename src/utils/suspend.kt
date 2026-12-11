@@ -1,4 +1,4 @@
-package com.fantamomo.slack.radar.utils
+package com.fantamomo.slack.cia.utils
 
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method

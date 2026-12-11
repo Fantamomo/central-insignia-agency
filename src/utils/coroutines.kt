@@ -1,4 +1,4 @@
-package com.fantamomo.slack.radar.utils
+package com.fantamomo.slack.cia.utils
 
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope

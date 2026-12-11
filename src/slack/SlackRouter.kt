@@ -14,7 +14,7 @@ enum class SlackKind { EVENT, INTERACTION, COMMAND }
  *
  * - EVENT:       [type] is the event type (e.g. `app_home_opened`), [payload] is the `event_callback` wrapper.
  * - INTERACTION: [type] is the interaction type (e.g. `block_actions`), [payload] is the interaction payload.
- * - COMMAND:     [type] is the command (e.g. `/radar`), [payload] holds the command fields (`text`, `user_id`, ...).
+ * - COMMAND:     [type] is the command (e.g. `/insignia`), [payload] holds the command fields (`text`, `user_id`, ...).
  */
 class SlackRequest(val kind: SlackKind, val type: String, val payload: JsonObject) {
     /** The inner `event` object (only for [SlackKind.EVENT]). */

@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS awards_root_id ON awards (root_id);

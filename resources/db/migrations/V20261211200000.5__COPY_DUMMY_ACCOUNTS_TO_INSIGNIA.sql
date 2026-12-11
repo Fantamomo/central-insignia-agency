@@ -1,0 +1,1 @@
+INSERT INTO insignia (id, "name", description, image_url, slack_user_id, rules, archived, created_at) SELECT 'legacy-' || lower(id), "name", description, image_url, id, '{}', FALSE, now() FROM dummy_accounts ON CONFLICT DO NOTHING;

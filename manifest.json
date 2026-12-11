@@ -1,0 +1,62 @@
+{
+  "display_information": {
+    "name": "CIA (Central Insignia Agency)"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "CIA (Central Insignia Agency)",
+      "always_online": false
+    },
+    "slash_commands": [
+      {
+        "command": "/insignia",
+        "description": "insignia",
+        "should_escape": true,
+        "url": "https://<your-domain>/slack/commands"
+      }
+    ]
+  },
+  "oauth_config": {
+    "redirect_urls": [
+      "https://<your-domain>/slack/oauth/callback",
+      "https://<your-domain>/auth/callback"
+    ],
+    "scopes": {
+      "user": [
+        "admin.users:read",
+        "admin.users:write",
+        "openid",
+        "profile",
+        "users.profile:read",
+        "users.profile:write"
+      ],
+      "bot": [
+        "users:read",
+        "chat:write",
+        "commands",
+        "groups:read",
+        "im:read",
+        "im:write",
+        "users.profile:read"
+      ]
+    },
+    "pkce_enabled": false
+  },
+  "settings": {
+    "event_subscriptions": {
+      "bot_events": [
+        "app_home_opened"
+      ],
+      "request_url": "https://<your-domain>/slack/events"
+    },
+    "interactivity": {
+      "is_enabled": true,
+      "request_url": "https://<your-domain>/slack/interactivity"
+    },
+    "org_deploy_enabled": true,
+    "socket_mode_enabled": false,
+    "is_mcp_enabled": false,
+    "token_rotation_enabled": false,
+    "app_level_token_rotation_enabled": false
+  }
+}

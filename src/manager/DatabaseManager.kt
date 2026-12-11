@@ -1,8 +1,11 @@
 package com.fantamomo.slack.cia.manager
 
 import com.fantamomo.slack.cia.data.Config
+import com.fantamomo.slack.cia.db.AwardsTable
+import com.fantamomo.slack.cia.db.InsigniaTable
 import com.fantamomo.slack.cia.db.MigrationTable
-import com.fantamomo.slack.radar.utils.invokeSuspendMethode
+import com.fantamomo.slack.cia.db.SlackTokensTable
+import com.fantamomo.slack.cia.utils.invokeSuspendMethode
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.sync.Semaphore
@@ -107,14 +110,18 @@ object DatabaseManager {
                 .toList()
         }
 
-        val firstRun = appliedMigrations.isEmpty()
+        val otherTables = transaction { SchemaUtils.listTables() }
+            .map { it.substringAfterLast('.').lowercase() }
+            .filter { it != MigrationTable.tableName.lowercase() }
+        val firstRun = appliedMigrations.isEmpty() && otherTables.isEmpty()
         if (firstRun) {
             logger.info("First run, just initializing database, ignoring migrations")
             transaction {
-//                SchemaUtils.create(
-//                    AppAnalyticsTable,
-//                    AppAnalyticsProgressTable,
-//                )
+                SchemaUtils.create(
+                    InsigniaTable,
+                    AwardsTable,
+                    SlackTokensTable,
+                )
                 MigrationTable.batchInsert(migrationFiles) {
                     this[MigrationTable.migration] = it
                     this[MigrationTable.appliedAt] = Clock.System.now()
@@ -302,7 +309,7 @@ object DatabaseManager {
         return result.distinct().sorted()
     }
 
-    // has methods which will be executed after the SQL migrations
+    // has methods which will be executed after the SQL migrations ("has"???, better "will")
     @Suppress("FunctionName", "unused")
     private object SoftwareMigrations {
 
