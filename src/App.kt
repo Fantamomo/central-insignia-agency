@@ -1,13 +1,10 @@
 package com.fantamomo.slack.cia
 
 import com.fantamomo.slack.cia.data.Config
+import com.fantamomo.slack.cia.manager.DatabaseManager
 import com.fantamomo.slack.cia.server.module
 import com.fantamomo.slack.cia.slack.SlackRouter
-import com.fantamomo.slack.radar.data.Config
-import com.fantamomo.slack.radar.manager.AnalyticsManager
-import com.fantamomo.slack.radar.manager.DatabaseManager
-import com.fantamomo.slack.radar.slack.SlackRouter
-import com.fantamomo.slack.radar.slack.SocketModeClient
+import com.fantamomo.slack.cia.slack.SocketModeClient
 import com.fantamomo.slack.radar.utils.newChildScope
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
@@ -53,12 +50,10 @@ object App {
                     .run()
             }
         }
-
-        launch { AnalyticsManager.run() }
     }
 
     private suspend fun startServer() = withContext(CoroutineName("server")) {
-        val server = embeddedServer(Netty, port = config.PORT, host = "0.0.0.0") {
+        val server = embeddedServer(Netty, port = Config.PORT, host = "0.0.0.0") {
             module()
         }
         server.startSuspend(wait = true)

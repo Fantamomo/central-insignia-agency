@@ -2,8 +2,8 @@ package com.fantamomo.slack.cia.server
 
 import com.fantamomo.slack.cia.App
 import com.fantamomo.slack.cia.data.Config
-import com.fantamomo.slack.radar.slack.SlackKind
-import com.fantamomo.slack.radar.slack.string
+import com.fantamomo.slack.cia.slack.SlackKind
+import com.fantamomo.slack.cia.slack.string
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.parseQueryString
